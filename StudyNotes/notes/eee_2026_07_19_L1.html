@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operational Amplifiers - Study Notes</title>
+
+  <!-- External Stylesheet link -->
+  <link rel="stylesheet" href="../style.css">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+
+  <!-- MathJax for rendering LaTeX formulas -->
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Exact CSS Variables Specified */
+    :root {
+      --board: #1e3a2c;
+      --card: #f4efe2;
+      --card-shade: #e8e0cc;
+      --chalk: #f4f1e6;
+      --chalk-dim: #c9d3c4;
+      --brass: #cda45e;
+      --brass-dim: #9c824f;
+      --ink: #25342a;
+      --rust: #b65c38;
+      --stamp: #8a3b2e;
+    }
+
+    /* Base Reset & Background */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--board);
+      /* Faint repeating horizontal line texture */
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.03),
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      color: var(--chalk);
+      font-family: 'IBM Plex Sans', sans-serif;
+      line-height: 1.6;
+      padding: 20px 15px 60px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+
+            .diagram-container {
+            background: #090d16;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: 'Kalam', cursive;
+      font-weight: 700;
+    }
+
+    .mono-label {
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    /* Header & Navigation */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    nav {
+      margin-bottom: 25px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--chalk-dim);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 0.9rem;
+      padding-bottom: 4px;
+      position: relative;
+    }
+
+    nav a.active {
+      color: var(--chalk);
+    }
+
+    /* Wavy underline wrapper */
+    .wavy-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .wavy-underline {
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 100%;
+      height: 10px;
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      color: var(--chalk);
+      margin-top: 10px;
+    }
+
+    .header-meta {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Dashed Rust Buttons/Date Chips */
+    .date-chip, .btn-rust {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 0.85rem;
+      color: var(--rust);
+      border: 2px dashed var(--rust);
+      padding: 5px 12px;
+      border-radius: 4px;
+      background: rgba(182, 92, 56, 0.05);
+    }
+
+    .meta-tag {
+      color: var(--brass);
+      font-size: 0.9rem;
+    }
+
+    /* Paper Cards Style */
+    .card-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .paper-card {
+      background-color: var(--card);
+      color: var(--ink);
+      border-radius: 5px;
+      padding: 35px 30px 25px;
+      position: relative;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 0 10px var(--card-shade);
+    }
+
+    /* Slight alternating rotations */
+    .paper-card:nth-child(odd) {
+      transform: rotate(-0.6deg);
+    }
+    .paper-card:nth-child(even) {
+      transform: rotate(0.7deg);
+    }
+
+    /* Top Brass Pin-Dot */
+    .paper-card::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      background-color: var(--brass);
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 2px rgba(255,255,255,0.8), 0 2px 4px rgba(0,0,0,0.4);
+      z-index: 2;
+    }
+
+    .paper-card h2 {
+      color: var(--stamp);
+      font-size: 1.8rem;
+      border-bottom: 2px dashed var(--card-shade);
+      padding-bottom: 8px;
+      margin-bottom: 15px;
+    }
+
+    .paper-card h3 {
+      color: var(--stamp);
+      font-size: 1.3rem;
+      margin: 15px 0 8px;
+    }
+
+    .paper-card ul {
+      margin-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    .paper-card li {
+      margin-bottom: 6px;
+    }
+
+    /* Teacher's Note / Callout Box */
+    .teacher-note {
+      background-color: var(--card-shade);
+      border-left: 4px solid var(--rust);
+      padding: 10px 15px;
+      margin: 15px 0;
+      font-style: italic;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .exam-tip {
+      background-color: #fce8e6;
+      border: 1px solid var(--stamp);
+      color: var(--stamp);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    /* Diagram Styling */
+    .diagram-container {
+      text-align: center;
+      margin: 20px 0;
+      padding: 15px;
+      background: #ffffff;
+      border: 1px solid var(--card-shade);
+      border-radius: 4px;
+    }
+
+    .diagram-container svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 2rem;
+      }
+      .paper-card {
+        padding: 30px 20px 20px;
+        transform: rotate(0deg) !important;
+      }
+    }
+
+    .site-breadcrumb {
+            max-width: 900px;
+            margin: 0 auto 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+        }
+        .site-breadcrumb a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+        .site-breadcrumb a.current {
+            color: #818cf8;
+        }
+        .site-breadcrumb .sep {
+            color: #475569;
+            margin: 0 6px;
+        }
+                .site-breadcrumb {
+            max-width: 900px;
+            margin: 0 auto 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+        }
+        .site-breadcrumb a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+        .site-breadcrumb a.current {
+            color: #818cf8;
+        }
+        .site-breadcrumb .sep {
+            color: #475569;
+            margin: 0 6px;
+        }
+  </style>
+</head>
+<body>
+    <div class="site-breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a class="current" href="../subjects/eee.html">EEE</a><span class="sep">/</span>papon sir
+</div>
+
+  <div class="container">
+    <!-- Header Section -->
+    <header>
+      <nav>
+        <ul>
+          <li>
+            <div class="wavy-wrapper">
+              <a href="#" class="active">Study Notes</a>
+              <svg class="wavy-underline" viewBox="0 0 100 20" preserveAspectRatio="none">
+                <path d="M 0,10 Q 25,18 50,10 T 100,10" fill="none" stroke="var(--brass)" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </li>
+          <li><a href="#">Syllabus</a></li>
+          <li><a href="#">Lab Guides</a></li>
+        </ul>
+      </nav>
+
+      <div class="wavy-wrapper">
+        <h1>Operational Amplifiers</h1>
+        <svg class="wavy-underline" viewBox="0 0 100 20" preserveAspectRatio="none">
+          <path d="M 0,10 Q 25,18 50,10 T 100,10" fill="none" stroke="var(--brass)" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="header-meta">
+        <span class="date-chip">Date: 19/07</span>
+        <span class="meta-tag mono-label">EEE / L-2 (Papon Sir - L-1)</span>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="card-grid">
+
+      <!-- Meta Card / Overview -->
+      <section class="paper-card">
+        <h2>Lecture Information</h2>
+        <p><strong>Course / Section:</strong> EEE / L-2 (Papon Sir - L-1)</p>
+        <div class="teacher-note">
+          <strong>Teacher's Note / maximum time:</strong> Teacher will mostly teach from the book.
+        </div>
+      </section>
+
+      <!-- 1. Course Contents -->
+      <section class="paper-card">
+        <h2>1. Course Contents</h2>
+        <ul>
+          <li>Operational Amplifiers</li>
+          <li>Oscillators</li>
+          <li>Diacs & Triacs</li>
+          <li>Rectifiers</li>
+          <li>and some other.</li>
+        </ul>
+      </section>
+
+      <!-- 2. Why We Need to Amplify? -->
+      <section class="paper-card">
+        <h2>2. Why We Need to Amplify?</h2>
+        <p>Almost every electronic signal begins with a very small voltage. These signals are generally very weak, in the range of microvolts ($\mu\text{V}$). So these signals are too weak to drive electronic devices directly.</p>
+        <p>That's why we need to amplify to produce strong signals.</p>
+        
+        <h3>Signal Amplification Flow</h3>
+        <p>Typically, a signal undergoes voltage amplification first, then power amplification.</p>
+      </section>
+
+      <!-- 3. Transistor Technologies -->
+      <section class="paper-card">
+        <h2>3. Transistor Technologies</h2>
+        <p>Two major transistor technologies are:</p>
+        <ol style="margin-left: 20px; margin-bottom: 10px;">
+          <li><strong>BJT (Bipolar Junction Transistor):</strong> It can be used as an amplifier and switch.</li>
+          <li><strong>FET (Field Effect Transistor)</strong></li>
+        </ol>
+      </section>
+
+      <div class="diagram-container" style="background-color: #0f172a; padding: 20px; border-radius: 12px; display: flex; justify-content: center;">
+    <svg width="760" height="380" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- ================= HEADER ================= -->
+        <text x="380" y="40" fill="#f8fafc" font-size="22" font-weight="bold" font-family="sans-serif" text-anchor="middle">
+            BJT (Bipolar Junction Transistor)
+        </text>
+
+        <!-- Center Separator Line -->
+        <line x1="380" y1="70" x2="380" y2="340" stroke="#334155" stroke-width="2" stroke-dasharray="6,6"/>
+
+        <!-- ================= NPN TRANSISTOR (LEFT) ================= -->
+
+        <!-- Outer Enclosing Circle -->
+        <circle cx="210" cy="200" r="65" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+        <!-- Base (B) Terminal & Line -->
+        <line x1="80" y1="200" x2="180" y2="200" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="80" cy="200" r="4" fill="#38bdf8"/>
+        <text x="60" y="205" fill="#38bdf8" font-size="16" font-weight="bold" font-family="sans-serif">B</text>
+
+        <!-- Base Bar -->
+        <line x1="180" y1="155" x2="180" y2="245" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Collector (C) Lead & Terminal -->
+        <line x1="180" y1="175" x2="240" y2="135" stroke="#f8fafc" stroke-width="2"/>
+        <line x1="240" y1="135" x2="240" y2="80" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="240" cy="80" r="4" fill="#38bdf8"/>
+        <text x="240" y="65" fill="#38bdf8" font-size="16" font-weight="bold" font-family="sans-serif" text-anchor="middle">C</text>
+
+        <!-- Emitter (E) Lead & Terminal -->
+        <line x1="180" y1="225" x2="240" y2="265" stroke="#f8fafc" stroke-width="2"/>
+        <line x1="240" y1="265" x2="240" y2="320" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="240" cy="320" r="4" fill="#38bdf8"/>
+        <text x="240" y="345" fill="#38bdf8" font-size="16" font-weight="bold" font-family="sans-serif" text-anchor="middle">E</text>
+
+        <!-- NPN Emitter Arrow (Pointing Outward) -->
+        <polygon points="229,259 212,255 222,242" fill="#38bdf8"/>
+
+        <!-- NPN Label -->
+        <text x="210" y="365" fill="#38bdf8" font-size="18" font-weight="bold" font-family="sans-serif" text-anchor="middle">
+            NPN
+        </text>
+
+        <!-- ================= PNP TRANSISTOR (RIGHT) ================= -->
+
+        <!-- Outer Enclosing Circle -->
+        <circle cx="550" cy="200" r="65" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+        <!-- Base (B) Terminal & Line -->
+        <line x1="420" y1="200" x2="520" y2="200" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="420" cy="200" r="4" fill="#f472b6"/>
+        <text x="400" y="205" fill="#f472b6" font-size="16" font-weight="bold" font-family="sans-serif">B</text>
+
+        <!-- Base Bar -->
+        <line x1="520" y1="155" x2="520" y2="245" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Emitter (E) Lead & Terminal (Top) -->
+        <line x1="520" y1="175" x2="580" y2="135" stroke="#f8fafc" stroke-width="2"/>
+        <line x1="580" y1="135" x2="580" y2="80" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="580" cy="80" r="4" fill="#f472b6"/>
+        <text x="580" y="65" fill="#f472b6" font-size="16" font-weight="bold" font-family="sans-serif" text-anchor="middle">E</text>
+
+        <!-- PNP Emitter Arrow (Pointing Inward) -->
+        <polygon points="542,158 558,162 549,145" fill="#f472b6"/>
+
+        <!-- Collector (C) Lead & Terminal (Bottom) -->
+        <line x1="520" y1="225" x2="580" y2="265" stroke="#f8fafc" stroke-width="2"/>
+        <line x1="580" y1="265" x2="580" y2="320" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="580" cy="320" r="4" fill="#f472b6"/>
+        <text x="580" y="345" fill="#f472b6" font-size="16" font-weight="bold" font-family="sans-serif" text-anchor="middle">C</text>
+
+        <!-- PNP Label -->
+        <text x="550" y="365" fill="#f472b6" font-size="18" font-weight="bold" font-family="sans-serif" text-anchor="middle">
+            PNP
+        </text>
+
+    </svg>
+</div>
+
+      <!-- 4. Operational Amplifiers (OpAmps) -->
+      <section class="paper-card">
+        <h2>4. Operational Amplifiers (OpAmps)</h2>
+        <h3>Why OpAmps are called "Operational" Amplifiers?</h3>
+        <p>Because these circuits were designed to perform mathematical operations such as:</p>
+        <p><em>Addition, Subtraction, Multiplication, Division, Integration, Differentiation</em> and other operations in analog computers. That's why these circuits or amplifiers are called operational amplifiers.</p>
+        
+        <ul style="margin-top: 10px;">
+          <li>Operational amplifier can be called OpAmps, Opamps, op-Amp, etc.</li>
+          <li>Operational amplifiers are manufactured as ICs (Integrated Circuits). It contains dozens of transistors with 8 pins.</li>
+        </ul>
+      </section>
+
+      <!-- 5. Differential Amplifier Circuit -->
+      <section class="paper-card">
+        <h2>5. Differential Amplifier Circuit (Basic Diagram)</h2>
+        
+       <div class="diagram-container" style="background-color: #0f172a; padding: 24px; border-radius: 12px; font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center;">
+    <svg width="780" height="460" viewBox="0 0 780 460" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <!-- NPN Arrow marker for Q1 and Q2 emitters -->
+            <marker id="arrow-npn" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+        </defs>
+
+        <!-- ================= TITLE ================= -->
+        <text x="390" y="35" fill="#f8fafc" font-size="20" font-weight="bold" text-anchor="middle">BJT Differential Amplifier Circuit</text>
+
+        <!-- ================= LEFT SCHEMATIC ================= -->
+        
+        <!-- Top Supply +Vcc -->
+        <circle cx="210" cy="65" r="4" fill="none" stroke="#34d399" stroke-width="2"/>
+        <line x1="210" y1="69" x2="210" y2="90" stroke="#f8fafc" stroke-width="2"/>
+        <text x="210" y="55" fill="#34d399" font-size="16" font-weight="bold" text-anchor="middle">+V<tspan baseline-shift="sub" font-size="12">CC</tspan></text>
+
+        <!-- Top Rail (Power distribution) -->
+        <line x1="130" y1="90" x2="290" y2="90" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="210" cy="90" r="3.5" fill="#34d399"/>
+
+        <!-- Left Collector Resistor (Rc) -->
+        <line x1="130" y1="90" x2="130" y2="105" stroke="#f8fafc" stroke-width="2"/>
+        <path d="M130 105 L130 110 L138 115 L122 125 L138 135 L122 145 L138 155 L122 165 L130 170 L130 175" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="130" y1="175" x2="130" y2="200" stroke="#f8fafc" stroke-width="2"/>
+        <text x="105" y="143" fill="#f59e0b" font-size="15" font-weight="bold" text-anchor="end">R<tspan baseline-shift="sub" font-size="11">C</tspan></text>
+
+        <!-- Right Collector Resistor (Rc) -->
+        <line x1="290" y1="90" x2="290" y2="105" stroke="#f8fafc" stroke-width="2"/>
+        <path d="M290 105 L290 110 L298 115 L282 125 L298 135 L282 145 L298 155 L282 165 L290 170 L290 175" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="290" y1="175" x2="290" y2="200" stroke="#f8fafc" stroke-width="2"/>
+        <text x="315" y="143" fill="#f59e0b" font-size="15" font-weight="bold" text-anchor="start">R<tspan baseline-shift="sub" font-size="11">C</tspan></text>
+
+        <!-- Transistor Q1 (Left NPN) -->
+        <g id="transistor-Q1">
+            <!-- Base Line & Input Vi1 -->
+            <line x1="50" y1="240" x2="110" y2="240" stroke="#f8fafc" stroke-width="2"/>
+            <circle cx="50" cy="240" r="4" fill="none" stroke="#38bdf8" stroke-width="2"/>
+            <text x="35" y="245" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="end">V<tspan baseline-shift="sub" font-size="12">i1</tspan></text>
+            
+            <!-- Base Bar -->
+            <line x1="110" y1="215" x2="110" y2="265" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            
+            <!-- Collector Branch -->
+            <line x1="110" y1="225" x2="130" y2="200" stroke="#f8fafc" stroke-width="2"/>
+            
+            <!-- Emitter Branch (with outward arrow) -->
+            <line x1="110" y1="255" x2="122" y2="270" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-npn)"/>
+            <line x1="120" y1="267" x2="130" y2="280" stroke="#f8fafc" stroke-width="2"/>
+
+            <!-- Q1 Label -->
+            <text x="150" y="235" fill="#f472b6" font-size="16" font-weight="bold">Q<tspan baseline-shift="sub" font-size="12">1</tspan></text>
+        </g>
+
+        <!-- Transistor Q2 (Right NPN) -->
+        <g id="transistor-Q2">
+            <!-- Base Line & Input Vi2 -->
+            <line x1="370" y1="240" x2="310" y2="240" stroke="#f8fafc" stroke-width="2"/>
+            <circle cx="370" cy="240" r="4" fill="none" stroke="#38bdf8" stroke-width="2"/>
+            <text x="385" y="245" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="start">V<tspan baseline-shift="sub" font-size="12">i2</tspan></text>
+            
+            <!-- Base Bar -->
+            <line x1="310" y1="215" x2="310" y2="265" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            
+            <!-- Collector Branch -->
+            <line x1="310" y1="225" x2="290" y2="200" stroke="#f8fafc" stroke-width="2"/>
+            
+            <!-- Emitter Branch (with outward arrow) -->
+            <line x1="310" y1="255" x2="298" y2="270" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-npn)"/>
+            <line x1="300" y1="267" x2="290" y2="280" stroke="#f8fafc" stroke-width="2"/>
+
+            <!-- Q2 Label -->
+            <text x="260" y="235" fill="#f472b6" font-size="16" font-weight="bold">Q<tspan baseline-shift="sub" font-size="12">2</tspan></text>
+        </g>
+
+        <!-- Common Emitter Node & RE Connection -->
+        <line x1="130" y1="280" x2="130" y2="300" stroke="#f8fafc" stroke-width="2"/>
+        <line x1="290" y1="280" x2="290" y2="300" stroke="#f8fafc" stroke-width="2"/>
+        <line x1="130" y1="300" x2="290" y2="300" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="210" cy="300" r="3.5" fill="#ec4899"/>
+
+        <!-- Emitter Resistor RE -->
+        <line x1="210" y1="300" x2="210" y2="320" stroke="#f8fafc" stroke-width="2"/>
+        <path d="M210 320 L210 325 L218 330 L202 340 L218 350 L202 360 L218 370 L202 380 L210 385 L210 390" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="210" y1="390" x2="210" y2="420" stroke="#f8fafc" stroke-width="2"/>
+        <text x="230" y="358" fill="#f59e0b" font-size="15" font-weight="bold">R<tspan baseline-shift="sub" font-size="11">E</tspan></text>
+
+        <!-- Negative Supply -Vee -->
+        <text x="210" y="445" fill="#34d399" font-size="16" font-weight="bold" text-anchor="middle">−V<tspan baseline-shift="sub" font-size="12">EE</tspan></text>
+
+        <!-- ================= DIVIDER LINE ================= -->
+        <line x1="450" y1="70" x2="450" y2="430" stroke="#334155" stroke-width="2" stroke-dasharray="6,6"/>
+
+        <!-- ================= RIGHT BLOCK DIAGRAM ================= -->
+        <g id="block-diagram">
+            <!-- Triangle Differential Amplifier Block -->
+            <polygon points="540,160 660,230 540,300" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5" stroke-linejoin="round"/>
+
+            <!-- Input Lines (Vi1, Vi2) -->
+            <line x1="480" y1="190" x2="540" y2="190" stroke="#f8fafc" stroke-width="2"/>
+            <text x="470" y="195" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="end">V<tspan baseline-shift="sub" font-size="12">i1</tspan></text>
+
+            <line x1="480" y1="270" x2="540" y2="270" stroke="#f8fafc" stroke-width="2"/>
+            <text x="470" y="275" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="end">V<tspan baseline-shift="sub" font-size="12">i2</tspan></text>
+
+            <!-- Output Lines (Vo1, Vo2) -->
+            <line x1="610" y1="200" x2="700" y2="200" stroke="#f8fafc" stroke-width="2"/>
+            <text x="710" y="205" fill="#a78bfa" font-size="16" font-weight="bold" text-anchor="start">V<tspan baseline-shift="sub" font-size="12">o1</tspan></text>
+
+            <line x1="610" y1="260" x2="700" y2="260" stroke="#f8fafc" stroke-width="2"/>
+            <text x="710" y="265" fill="#a78bfa" font-size="16" font-weight="bold" text-anchor="start">V<tspan baseline-shift="sub" font-size="12">o2</tspan></text>
+        </g>
+    </svg>
+</div>
+      </section>
+
+      <!-- 6. Applications & Properties -->
+      <section class="paper-card">
+        <h2>6. Applications & Properties</h2>
+        
+        <h3>Applications of Operational Amplifiers</h3>
+        <ol style="margin-left: 20px; margin-bottom: 15px;">
+          <li>Amplification</li>
+          <li>Buffer / Voltage Buffers</li>
+          <li>Mathematical operations</li>
+          <li>Oscillators circuits</li>
+          <li>Filter circuits</li>
+          <li>Instrumentation circuits</li>
+        </ol>
+
+        <h3>Properties of Operational Amplifiers</h3>
+        <div class="exam-tip">
+          Exam Tip: Sir said, writing the first 3 points in the exam gives full marks.
+        </div>
+        <ol style="margin-left: 20px;">
+          <li>High Input Impedance</li>
+          <li>Low Output Impedance</li>
+          <li>Very High Voltage Gain</li>
+          <li>Noise Cancellation</li>
+        </ol>
+      </section>
+
+      <!-- 7. Input Impedance Analysis -->
+      <section class="paper-card">
+        <h2>7. Input Impedance Analysis</h2>
+        <p><strong>Why input impedance is high for operational amplifiers?</strong></p>
+        <p>$\rightarrow$ So that, the voltage drop across $R_s$ becomes negligible and that's why input impedance is high.</p>
+
+        <h3 style="margin-top: 15px;">Case 1: Low Input Impedance</h3>
+        <p>If input impedance is Low, e.g., $R_{in} = 1\text{ k}\Omega$:</p>
+        <p>$$V_{in} = \frac{1000}{1000 + 1000} \times V_s = 0.5 \, V_s$$</p>
+        <p><strong>Conclusion:</strong> That means half of original signal voltage is dropped across $R_s$.</p>
+
+        <h3 style="margin-top: 15px;">Case 2: High Input Impedance</h3>
+        <p>If input impedance is High, e.g., $R_{in} = 1\text{ M}\Omega$:</p>
+        <p>$$V_{in} = \frac{10^6}{1000 + 10^6} \times V_s = 0.999 \, V_s$$</p>
+        <p><strong>Conclusion:</strong> So, voltage drop across $R_s$ becomes negligible.</p>
+      </section>
+
+      <!-- 8. Operational Amplifier Look & Differential Nature -->
+      <section class="paper-card">
+        <h2>8. Operational Amplifier Symbol & Differential Nature</h2>
+        
+        <h3>Operational Amplifier Symbol</h3>
+        <div class="diagram-container" style="display: flex; justify-content: center; background: #090d16; padding: 30px; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+    <svg width="760" height="360" viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg">
+        
+        <defs>
+            <!-- Blueprint Grid Pattern -->
+            <pattern id="tech-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e293b" stroke-width="0.8" opacity="0.5"/>
+            </pattern>
+
+            <!-- Glow Filters (Fixed with filterUnits="userSpaceOnUse") -->
+            <filter id="glow-pink" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="360">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <filter id="glow-cyan" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="360">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <filter id="glow-green" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="360">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <filter id="glow-white" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="360">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <!-- Gradient Fills -->
+            <linearGradient id="opamp-body-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff007f" stop-opacity="0.12"/>
+                <stop offset="50%" stop-color="#0f172a" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#00f3ff" stop-opacity="0.12"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Background Card with Grid -->
+        <rect width="100%" height="100%" rx="12" fill="#0b1120"/>
+        <rect width="100%" height="100%" rx="12" fill="url(#tech-grid)"/>
+
+        <!-- Outer Frame -->
+        <rect x="2" y="2" width="756" height="356" rx="10" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+        <!-- ================= INPUT WIRES ================= -->
+        <!-- Inverting Wire (Pink) -->
+        <line x1="80" y1="110" x2="300" y2="110" stroke="#ff007f" stroke-width="3" filter="url(#glow-pink)"/>
+        
+        <!-- Non-Inverting Wire (Cyan) -->
+        <line x1="80" y1="250" x2="300" y2="250" stroke="#00f3ff" stroke-width="3" filter="url(#glow-cyan)"/>
+
+        <!-- ================= OP-AMP TRIANGLE ================= -->
+        <polygon points="300,50 540,180 300,310" 
+                 fill="url(#opamp-body-grad)" 
+                 stroke="#f8fafc" 
+                 stroke-width="3" 
+                 stroke-linejoin="round"
+                 filter="url(#glow-white)"/>
+
+        <!-- ================= TERMINAL SIGNS ================= -->
+        <!-- Inverting (-) Sign -->
+        <text x="325" y="119" fill="#ff007f" font-family="'Segoe UI', Roboto, sans-serif" font-size="32" font-weight="900" text-anchor="middle" filter="url(#glow-pink)">−</text>
+
+        <!-- Non-Inverting (+) Sign -->
+        <text x="325" y="259" fill="#00f3ff" font-family="'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="900" text-anchor="middle" filter="url(#glow-cyan)">+</text>
+
+        <!-- ================= OUTPUT WIRE ================= -->
+        <!-- Output Wire (Green) -->
+        <line x1="540" y1="180" x2="680" y2="180" stroke="#00ff9d" stroke-width="3" filter="url(#glow-green)"/>
+
+        <!-- ================= TERMINAL NODES ================= -->
+        <circle cx="80" cy="110" r="5" fill="#ff007f" filter="url(#glow-pink)"/>
+        <circle cx="80" cy="250" r="5" fill="#00f3ff" filter="url(#glow-cyan)"/>
+        <circle cx="680" cy="180" r="5" fill="#00ff9d" filter="url(#glow-green)"/>
+
+        <!-- ================= LABELS ================= -->
+        <!-- Inverting Label -->
+        <text x="180" y="90" 
+              fill="#ff007f" 
+              font-family="'Segoe UI', Roboto, sans-serif" 
+              font-size="16" 
+              font-weight="800" 
+              letter-spacing="1.5"
+              text-anchor="middle" 
+              filter="url(#glow-pink)">INVERTING</text>
+
+        <!-- Non-Inverting Label -->
+        <text x="180" y="282" 
+              fill="#00f3ff" 
+              font-family="'Segoe UI', Roboto, sans-serif" 
+              font-size="16" 
+              font-weight="800" 
+              letter-spacing="1.5"
+              text-anchor="middle" 
+              filter="url(#glow-cyan)">NON-INVERTING</text>
+
+        <!-- Output Label -->
+        <text x="610" y="160" 
+              fill="#00ff9d" 
+              font-family="'Segoe UI', Roboto, sans-serif" 
+              font-size="16" 
+              font-weight="800" 
+              letter-spacing="1.5"
+              text-anchor="middle" 
+              filter="url(#glow-green)">OUTPUT</text>
+
+    </svg>
+</div>
+
+        <h3>Why operational amplifier is called also differential amplifier?</h3>
+        <p>It is called a <strong>differential amplifier</strong> because its primary operation is to amplify the difference between the two signals applied to its input.</p>
+        <p style="margin-top: 10px;">The differential amplifier provides a <strong>very large gain</strong> when these opposite signals are applied, and a <strong>very small gain</strong> if the same signal is applied to both.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- External Script link -->
+  <script src="../script.js"></script>
+</body>
+</html>
